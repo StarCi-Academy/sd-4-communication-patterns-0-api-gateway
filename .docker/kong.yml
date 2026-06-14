@@ -1,0 +1,29 @@
+# Kong DB-less declarative config — the routing map for the gateway.
+# Each service points at an internal backend; each route matches a path prefix
+# (prefix match, strip_path: false keeps the original path for the backend).
+_format_version: "3.0"
+
+services:
+  - name: user-service
+    url: http://user-service:3001
+    routes:
+      - name: users
+        paths:
+          - /users
+        strip_path: false
+
+  - name: product-service
+    url: http://product-service:3002
+    routes:
+      - name: products
+        paths:
+          - /products
+        strip_path: false
+
+  - name: order-service
+    url: http://order-service:3003
+    routes:
+      - name: orders
+        paths:
+          - /orders
+        strip_path: false

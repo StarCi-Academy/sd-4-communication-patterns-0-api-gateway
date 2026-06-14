@@ -1,0 +1,71 @@
+# Docker Compose — lesson `0-api-gateway` (Go stack: net/http gateway + 3 Go services).
+# Working directory: 0-api-gateway/3-go/.docker
+#
+#   docker compose up -d --build      # start detached + build images locally
+#   docker compose logs -f api-gateway
+#   docker compose down -v            # stop and remove containers + network
+#
+# Build-local: every service builds from source via the shared Dockerfile
+# (no images are pulled from a registry except the golang/alpine base layers).
+name: 0-api-gateway-go
+
+services:
+  # API Gateway — net/http reverse proxy, single entry point on :8000.
+  api-gateway:
+    build:
+      context: ..
+      dockerfile: .docker/Dockerfile
+      args:
+        SERVICE: api-gateway
+    ports:
+      - "8000:8000"
+    depends_on:
+      - user-service
+      - product-service
+      - order-service
+    networks:
+      - appnet
+    restart: unless-stopped
+
+  # User Service — Go service holding users in memory (:3001).
+  user-service:
+    build:
+      context: ..
+      dockerfile: .docker/Dockerfile
+      args:
+        SERVICE: user-service
+    ports:
+      - "3001:3001"
+    networks:
+      - appnet
+    restart: unless-stopped
+
+  # Product Service — Go service holding products in memory (:3002).
+  product-service:
+    build:
+      context: ..
+      dockerfile: .docker/Dockerfile
+      args:
+        SERVICE: product-service
+    ports:
+      - "3002:3002"
+    networks:
+      - appnet
+    restart: unless-stopped
+
+  # Order Service — Go service creating orders in PENDING state (:3003).
+  order-service:
+    build:
+      context: ..
+      dockerfile: .docker/Dockerfile
+      args:
+        SERVICE: order-service
+    ports:
+      - "3003:3003"
+    networks:
+      - appnet
+    restart: unless-stopped
+
+networks:
+  appnet:
+    name: 0-api-gateway-go

@@ -1,0 +1,71 @@
+# Docker Compose — lesson `0-api-gateway` (C# stack: ASP.NET Core HttpClient gateway + 3 services).
+# Working directory: 0-api-gateway/2-csharp/.docker
+#
+#   docker compose up -d --build      # start detached + build images locally
+#   docker compose logs -f api-gateway
+#   docker compose down -v            # stop and remove containers + network
+#
+# Build-local: every service builds from source via the shared Dockerfile
+# (only the dotnet SDK/aspnet base images come from a registry).
+name: 0-api-gateway-csharp
+
+services:
+  # API Gateway — ASP.NET Core HttpClient reverse proxy, single entry point on :8000.
+  api-gateway:
+    build:
+      context: ..
+      dockerfile: .docker/Dockerfile
+      args:
+        SERVICE: api-gateway
+    ports:
+      - "8000:8000"
+    depends_on:
+      - user-service
+      - product-service
+      - order-service
+    networks:
+      - appnet
+    restart: unless-stopped
+
+  # User Service — ASP.NET Core minimal API managing users (:3001).
+  user-service:
+    build:
+      context: ..
+      dockerfile: .docker/Dockerfile
+      args:
+        SERVICE: user-service
+    ports:
+      - "3001:3001"
+    networks:
+      - appnet
+    restart: unless-stopped
+
+  # Product Service — ASP.NET Core minimal API managing products (:3002).
+  product-service:
+    build:
+      context: ..
+      dockerfile: .docker/Dockerfile
+      args:
+        SERVICE: product-service
+    ports:
+      - "3002:3002"
+    networks:
+      - appnet
+    restart: unless-stopped
+
+  # Order Service — ASP.NET Core minimal API creating orders in PENDING state (:3003).
+  order-service:
+    build:
+      context: ..
+      dockerfile: .docker/Dockerfile
+      args:
+        SERVICE: order-service
+    ports:
+      - "3003:3003"
+    networks:
+      - appnet
+    restart: unless-stopped
+
+networks:
+  appnet:
+    name: 0-api-gateway-csharp
